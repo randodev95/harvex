@@ -1,0 +1,40 @@
+# Binaries
+/bin/
+/dist/
+/build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+harvex
+coordinator
+worker
+
+# Go build/test artifacts
+*.test
+*.out
+coverage.out
+*.prof
+
+# Dependency/vendor
+/vendor/
+
+# IDE/system files
+.DS_Store
+.idea/
+.vscode/
+
+# Environment and local config
+.env
+.env.*
+/tmp/
+*.local.yaml
+*config.local.yaml
+
+# Runtime/log artifacts
+*.log
+*.pid
+
+# Local architecture scratch doc (intentionally ignored by request)
+Architecture.md

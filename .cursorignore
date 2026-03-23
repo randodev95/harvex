@@ -1,0 +1,36 @@
+# Build artifacts
+/bin/
+/dist/
+/build/
+*.out
+*.test
+coverage.out
+*.prof
+harvex
+coordinator
+worker
+
+# Local temporary and generated files
+/tmp/
+*.log
+*.pid
+
+# Local setup/config secrets
+.env
+.env.*
+*.local.yaml
+*config.local.yaml
+
+# Go module caches if created in workspace
+/vendor/
+
+# IDE/system files
+.DS_Store
+.idea/
+.vscode/
+
+# Testcontainer leftovers (if written in repo)
+.testcontainers/
+
+# Large/generated docs not needed for model context
+Architecture.md
