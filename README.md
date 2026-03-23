@@ -38,21 +38,23 @@ harvex --help
 New project? Run these in order and you will have a working local flow in minutes.
 
 ```bash
-# 1) interactive setup
-harvex setup --config "/Users/you/.harvex/config.yaml"
+# 0) one-time config location (optional, if you don't want the default path)
+export HARVEX_CONFIG="$HOME/.harvex/config.yaml"
+
+# 1) interactive setup (writes to ~/.harvex/config.yaml by default)
+harvex setup
 
 # 2) migrate schema
-harvex migrate --config "/Users/you/.harvex/config.yaml"
+harvex migrate
 
 # 3) sync fallback RPCs from Chainlist
-harvex setup sync-rpcs --config "/Users/you/.harvex/config.yaml" --mode append
+harvex setup sync-rpcs --mode append
 
 # 4) sync latest chain heads into checkpoints
-harvex sync-heads --config "/Users/you/.harvex/config.yaml"
+harvex sync-heads
 
 # 5) fetch address data to JSON (no DB writes)
 harvex fetch-address \
-  --config "/Users/you/.harvex/config.yaml" \
   --chain-id 1 \
   --address 0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 \
   --limit 200 \
@@ -74,6 +76,11 @@ harvex sync-heads [--config <path>]
 harvex fetch-address --address <0x...> [--config <path>] [--chain-id <id>] [--limit <n>] [--include-internal] [--rpc-url <url>] [--output <path>]
 ```
 
+`--config` is optional in normal use. `harvex` resolves config automatically from:
+1. `--config`
+2. `HARVEX_CONFIG`
+3. `~/.harvex/config.yaml`
+
 ## All CLI usage modes
 
 This section explains the common ways teams run `harvex` in development and production.
@@ -84,14 +91,14 @@ Use this mode to bootstrap and maintain environment configuration.
 
 ```bash
 # first-time setup
-harvex setup --config "/Users/you/.harvex/config.yaml"
+harvex setup
 
 # validate and health-check setup
-harvex setup validate --config "/Users/you/.harvex/config.yaml"
-harvex setup doctor --config "/Users/you/.harvex/config.yaml"
+harvex setup validate
+harvex setup doctor
 
 # schema migration
-harvex migrate --config "/Users/you/.harvex/config.yaml"
+harvex migrate
 ```
 
 ### 2) RPC source sync mode (Chainlist fallback refresh)
@@ -100,11 +107,10 @@ Use this when you want to refresh fallback RPC endpoints without losing your pri
 
 ```bash
 # append Chainlist fallbacks
-harvex setup sync-rpcs --config "/Users/you/.harvex/config.yaml" --mode append
+harvex setup sync-rpcs --mode append
 
 # replace fallback and export as JSON without writing config
 harvex setup sync-rpcs \
-  --config "/Users/you/.harvex/config.yaml" \
   --mode replace \
   --format json \
   --output "/tmp/config.json" \
@@ -116,7 +122,7 @@ harvex setup sync-rpcs \
 Use this to update `safe_head_observed` for every tracked chain in checkpoint state.
 
 ```bash
-harvex sync-heads --config "/Users/you/.harvex/config.yaml"
+harvex sync-heads
 ```
 
 ### 4) Address fetch mode (JSON output, no DB writes)
@@ -152,10 +158,12 @@ go run ./cmd/worker
 
 ### 6) Config resolution
 
-Config path lookup order:
-1. `--config`
-2. `HARVEX_CONFIG`
-3. `~/.harvex/config.yaml`
+Set config once and keep commands clean.
+
+```bash
+# optional: explicit, shell-wide config path
+export HARVEX_CONFIG="$HOME/.harvex/config.yaml"
+```
 
 In practice, most users run setup once and then rely on the default path.
 
@@ -246,11 +254,11 @@ Fetches `https://chainlist.org/rpcs.json` and merges results into `rpc_sources`.
 Examples:
 
 ```bash
-harvex setup sync-rpcs --config "/Users/you/.harvex/config.yaml" --mode append
+harvex setup sync-rpcs --mode append
 ```
 
 ```bash
-harvex setup sync-rpcs --config "/Users/you/.harvex/config.yaml" --mode replace --format json --output "/tmp/config.json" --write=false
+harvex setup sync-rpcs --mode replace --format json --output "/tmp/config.json" --write=false
 ```
 
 ### `migrate`
@@ -264,7 +272,7 @@ Reads all `chain_id` values from `checkpoints`, fetches the latest block for eac
 Example:
 
 ```bash
-harvex sync-heads --config "/Users/you/.harvex/config.yaml"
+harvex sync-heads
 ```
 
 ### `fetch-address`
@@ -280,12 +288,35 @@ Example:
 
 ```bash
 harvex fetch-address \
-  --config "/Users/you/.harvex/config.yaml" \
   --chain-id 1 \
   --address 0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 \
   --limit 200 \
   --include-internal \
   --output "/tmp/address-fetch.json"
+```
+
+## Real-world usage flows
+
+### Full sync (first run)
+
+```bash
+harvex setup
+harvex migrate
+harvex setup sync-rpcs --mode append
+harvex sync-heads
+go run ./cmd/coordinator
+go run ./cmd/worker
+```
+
+### Full sync (repeatable day-2 run)
+
+```bash
+harvex setup validate
+harvex setup doctor
+harvex setup sync-rpcs --mode append
+harvex sync-heads
+go run ./cmd/coordinator
+go run ./cmd/worker
 ```
 
 ## Config file notes
