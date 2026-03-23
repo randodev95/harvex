@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"rpc-indexer/internal/app/addressfetch"
-	"rpc-indexer/internal/setup"
+	"harvex/internal/app/addressfetch"
+	"harvex/internal/setup"
 )
 
 func TestAddressDataFetch_JSONOutput_WithLimit_AllTypes(t *testing.T) {

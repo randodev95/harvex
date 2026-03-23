@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"rpc-indexer/internal/setup"
+	"harvex/internal/setup"
 )
 
 type Config struct {

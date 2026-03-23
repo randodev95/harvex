@@ -72,7 +72,7 @@ func TestValidateConfigEmbedded(t *testing.T) {
 			Embedded: EmbeddedPostgresConfig{
 				DataDir:     "/tmp/pgdata",
 				Port:        DefaultEmbeddedPort,
-				PasswordEnv: "RPC_INDEXER_PG_PASSWORD",
+				PasswordEnv: "HARVEX_PG_PASSWORD",
 			},
 		},
 		Addresses: []AddressSpec{{

@@ -33,7 +33,7 @@ addresses:
 		t.Fatal(err)
 	}
 
-	t.Setenv("RPC_INDEXER_CONFIG", cfgPath)
+	t.Setenv("HARVEX_CONFIG", cfgPath)
 	t.Setenv("RPC_URL", "https://ethereum-rpc.publicnode.com")
 	t.Setenv("POSTGRES_DSN", "")
 	t.Setenv("POSTGRES_PASSWORD", "postgres")

@@ -1,6 +1,6 @@
 # harvex CLI
 
-Lightweight Go CLI for EVM indexing setup, checkpoint state, and RPC utility workflows.
+`harvex` is a production-oriented CLI for EVM indexing operations. It helps you configure sources, manage checkpoint state, and run address-level data fetches without forcing you into a specific app stack.
 
 ## Architecture at a glance
 
@@ -10,15 +10,15 @@ Lightweight Go CLI for EVM indexing setup, checkpoint state, and RPC utility wor
 - `internal/infra/*`: external adapters (`evmrpc`, `postgres`)
 - `internal/platform/*`: process/bootstrap concerns (store open, metrics, embedded PG lifecycle)
 
-## What this CLI does
+## What harvex does
 
-- Manages setup config (`yaml`) for database + tracked addresses
-- Supports embedded PostgreSQL for local state
+- Manages YAML setup config for database and tracked addresses
+- Supports embedded PostgreSQL for local state and checkpoints
 - Validates and persists setup metadata
 - Syncs chain RPC fallbacks from Chainlist
 - Syncs latest chain heads into checkpoint state
 
-## Installable CLI (no `go run`)
+## Install (no `go run`)
 
 From repo root:
 
@@ -34,6 +34,8 @@ harvex --help
 ```
 
 ## Quick start (5 commands)
+
+New project? Run these in order and you will have a working local flow in minutes.
 
 ```bash
 # 1) interactive setup
@@ -59,6 +61,8 @@ harvex fetch-address \
 
 ## Main commands
 
+Use this list as a quick command index.
+
 ```bash
 harvex setup [--config <path>]
 harvex setup add-address [--config <path>]
@@ -72,11 +76,11 @@ harvex fetch-address --address <0x...> [--config <path>] [--chain-id <id>] [--li
 
 ## All CLI usage modes
 
-This section groups every way to run the project.
+This section explains the common ways teams run `harvex` in development and production.
 
 ### 1) Operator mode (setup and maintenance)
 
-Use `harvex` to create/update config, validate setup, and run one-off maintenance.
+Use this mode to bootstrap and maintain environment configuration.
 
 ```bash
 # first-time setup
@@ -91,6 +95,8 @@ harvex migrate --config "/Users/you/.harvex/config.yaml"
 ```
 
 ### 2) RPC source sync mode (Chainlist fallback refresh)
+
+Use this when you want to refresh fallback RPC endpoints without losing your private primary URLs.
 
 ```bash
 # append Chainlist fallbacks
@@ -107,11 +113,15 @@ harvex setup sync-rpcs \
 
 ### 3) State sync mode (latest head checkpoints)
 
+Use this to update `safe_head_observed` for every tracked chain in checkpoint state.
+
 ```bash
 harvex sync-heads --config "/Users/you/.harvex/config.yaml"
 ```
 
 ### 4) Address fetch mode (JSON output, no DB writes)
+
+Use this for ad-hoc extraction and debugging, especially when you need a clean JSON artifact.
 
 ```bash
 # stdout JSON
@@ -131,23 +141,25 @@ harvex fetch-address \
   --output "/tmp/address-fetch.json"
 ```
 
-### 5) Service mode (long-running binaries)
+### 5) Service mode (long-running processes)
 
-Run coordinator and worker as independent processes.
+Run coordinator and worker independently for continuous indexing.
 
 ```bash
 go run ./cmd/coordinator
 go run ./cmd/worker
 ```
 
-### 6) Config resolution mode
+### 6) Config resolution
 
 Config path lookup order:
 1. `--config`
-2. `RPC_INDEXER_CONFIG`
+2. `HARVEX_CONFIG`
 3. `~/.harvex/config.yaml`
 
-### 7) Security mode defaults
+In practice, most users run setup once and then rely on the default path.
+
+### 7) Security defaults
 
 - RPC URLs require `https://` by default.
 - To allow insecure local RPC in development only, set `ALLOW_INSECURE_RPC=true`.
@@ -156,6 +168,8 @@ Config path lookup order:
   - `REDIS_TLS=true`
 
 ## Production env template
+
+Use this as a starting point and tune values for your workload.
 
 ```bash
 # core chain/runtime
@@ -199,31 +213,35 @@ export METRICS_ADDR=":9090"
 
 ### `setup`
 
-Interactive setup flow:
+Interactive setup walks through:
 - Select embedded or external PostgreSQL
 - Configure DB details
 - Optional RPC URL for address classification
 - Add addresses and save config
 
+Tip: if you accept defaults, setup writes to `~/.harvex/config.yaml`, so subsequent commands can omit `--config`.
+
 ### `setup add-address`
 
-Adds one tracked address into existing config.
+Adds a single tracked address to an existing config file.
 
 ### `setup validate`
 
-Validates config schema and fields.
+Validates config schema and required fields.
 
 ### `setup doctor`
 
-Runs config + DB connectivity checks.
+Runs config and DB connectivity checks.
+
+Run this first when something feels off (bad DSN, missing env var, unreachable DB).
 
 ### `setup sync-rpcs`
 
-Fetches `https://chainlist.org/rpcs.json` and merges into `rpc_sources`.
+Fetches `https://chainlist.org/rpcs.json` and merges results into `rpc_sources`.
 
-- `--mode append` (default): keeps existing fallback and appends Chainlist fallbacks
-- `--mode replace`: replaces fallback with latest Chainlist fallbacks
-- `primary` RPCs remain user-controlled and take precedence
+- `--mode append` (default): keep existing fallback and append Chainlist fallbacks
+- `--mode replace`: replace fallback with latest Chainlist fallbacks
+- `primary` RPCs stay user-controlled and always take precedence
 
 Examples:
 
@@ -237,11 +255,11 @@ harvex setup sync-rpcs --config "/Users/you/.harvex/config.yaml" --mode replace 
 
 ### `migrate`
 
-Runs Postgres schema migrations for state tables.
+Runs PostgreSQL schema migrations for state tables.
 
 ### `sync-heads`
 
-Reads all `chain_id` values from `checkpoints`, fetches `latest` block for each chain using configured RPC candidates, and updates `safe_head_observed`.
+Reads all `chain_id` values from `checkpoints`, fetches the latest block for each chain using configured RPC candidates, and updates `safe_head_observed`.
 
 Example:
 
@@ -254,7 +272,9 @@ harvex sync-heads --config "/Users/you/.harvex/config.yaml"
 Fetches address data directly from RPC and returns JSON (no DB writes):
 - transactions touching the address
 - all logs emitted by that address
-- optional internal calls (`--include-internal`) via trace/debug RPC
+- optional internal calls (`--include-internal`) via trace/debug RPC methods
+
+This command is intentionally read-only and is safe to use in environments where you do not want to mutate index state.
 
 Example:
 
@@ -275,9 +295,11 @@ RPC candidate order per chain:
 2. `rpc_sources[].fallback`
 3. global `rpc_url`
 
+That ordering ensures private/provider-specific endpoints remain preferred, with public fallbacks available for resiliency.
+
 ## Address data fetch test (JSON output, no DB writes)
 
-Use this e2e test to fetch data for a random address and emit JSON output (transactions and all logs emitted by that address) with a configurable limit. You can also optionally include internal call traces when the RPC supports trace/debug endpoints.
+Use this e2e test to fetch data for a random address and emit JSON output (transactions and all logs emitted by that address) with a configurable limit. You can also include internal call traces when the RPC supports trace/debug endpoints.
 
 ### Run
 
@@ -301,5 +323,5 @@ If `SAMPLE_OUTPUT_JSON` is not set, JSON is printed in test logs.
 
 ```bash
 go test ./...
-go test ./cmd/rpc-indexer ./internal/setup
+go test ./cmd/harvex ./internal/setup
 ```

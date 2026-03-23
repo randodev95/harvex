@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	defaultDirName  = ".rpc-indexer"
+	defaultDirName  = ".harvex"
 	defaultFileName = "config.yaml"
 )
 

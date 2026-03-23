@@ -16,7 +16,7 @@ fi
 echo "Installing harvex into ${TARGET_BIN_DIR}"
 mkdir -p "${TARGET_BIN_DIR}"
 
-GO111MODULE=on go build -o "${TARGET_BIN_DIR}/harvex" "${REPO_ROOT}/cmd/rpc-indexer"
+GO111MODULE=on go build -o "${TARGET_BIN_DIR}/harvex" "${REPO_ROOT}/cmd/harvex"
 chmod 0755 "${TARGET_BIN_DIR}/harvex"
 
 if [[ ":$PATH:" != *":${TARGET_BIN_DIR}:"* ]]; then

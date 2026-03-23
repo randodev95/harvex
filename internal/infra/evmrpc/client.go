@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"rpc-indexer/internal/retry"
+	"harvex/internal/retry"
 	"time"
 )
 

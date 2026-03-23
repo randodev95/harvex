@@ -1,4 +1,4 @@
-module rpc-indexer
+module harvex
 
 go 1.25.0
 

@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"rpc-indexer/internal/retry"
-	"rpc-indexer/internal/rpc"
-	"rpc-indexer/internal/store"
+	"harvex/internal/retry"
+	"harvex/internal/rpc"
+	"harvex/internal/store"
 
 	"golang.org/x/term"
 )
@@ -40,7 +40,7 @@ func (s *Service) RunInteractive(ctx context.Context, path string) error {
 		if err != nil {
 			return err
 		}
-		defaultData := filepath.Join(home, ".rpc-indexer", "pgdata")
+		defaultData := filepath.Join(home, ".harvex", "pgdata")
 		dataDir, err := prompt.AskString("embedded postgres data directory", defaultData, true)
 		if err != nil {
 			return err
@@ -57,7 +57,7 @@ func (s *Service) RunInteractive(ctx context.Context, path string) error {
 		if err != nil {
 			return err
 		}
-		passwordEnv, err := prompt.AskString("env var holding embedded postgres password", "RPC_INDEXER_PG_PASSWORD", true)
+		passwordEnv, err := prompt.AskString("env var holding embedded postgres password", "HARVEX_PG_PASSWORD", true)
 		if err != nil {
 			return err
 		}
@@ -399,7 +399,7 @@ func ResolvePath(pathFlag string) (string, error) {
 	if pathFlag != "" {
 		return pathFlag, nil
 	}
-	if env := os.Getenv("RPC_INDEXER_CONFIG"); env != "" {
+	if env := os.Getenv("HARVEX_CONFIG"); env != "" {
 		return env, nil
 	}
 	return DefaultConfigPath()

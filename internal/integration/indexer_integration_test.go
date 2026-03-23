@@ -21,12 +21,12 @@ import (
 	rediscontainer "github.com/testcontainers/testcontainers-go/modules/redis"
 	"github.com/testcontainers/testcontainers-go/wait"
 
-	"rpc-indexer/internal/coordinator"
-	"rpc-indexer/internal/metrics"
-	"rpc-indexer/internal/queue"
-	"rpc-indexer/internal/rpc"
-	"rpc-indexer/internal/store"
-	"rpc-indexer/internal/worker"
+	"harvex/internal/coordinator"
+	"harvex/internal/metrics"
+	"harvex/internal/queue"
+	"harvex/internal/rpc"
+	"harvex/internal/store"
+	"harvex/internal/worker"
 )
 
 func TestCheckpointDrivenPipeline(t *testing.T) {

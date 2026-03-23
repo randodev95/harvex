@@ -3,7 +3,7 @@ package postgres
 import (
 	"context"
 
-	"rpc-indexer/internal/store"
+	"harvex/internal/store"
 )
 
 func Migrate(ctx context.Context, st *store.Store) error {

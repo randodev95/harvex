@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"rpc-indexer/internal/retry"
+	"harvex/internal/retry"
 )
 
 type EVMClient struct {

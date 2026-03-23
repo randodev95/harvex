@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"rpc-indexer/internal/pgembed"
+	"harvex/internal/pgembed"
 )
 
 // ParseEmbeddedPostgres returns pgembed.Config when database.mode is embedded and configuration is valid.
@@ -31,7 +31,7 @@ func ParseEmbeddedPostgres(cfg FileConfig) (pgembed.Config, bool, error) {
 	}
 	passEnv := e.PasswordEnv
 	if passEnv == "" {
-		passEnv = "RPC_INDEXER_PG_PASSWORD"
+		passEnv = "HARVEX_PG_PASSWORD"
 	}
 	password := os.Getenv(passEnv)
 	if password == "" {

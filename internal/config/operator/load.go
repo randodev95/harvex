@@ -1,6 +1,6 @@
 package operator
 
-import "rpc-indexer/internal/setup"
+import "harvex/internal/setup"
 
 type FileConfig = setup.FileConfig
 

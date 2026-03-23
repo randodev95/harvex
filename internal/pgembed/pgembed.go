@@ -43,7 +43,7 @@ func EnsureRunning(ctx context.Context, cfg Config) (cleanup func(), err error) 
 		return nil, fmt.Errorf("pgembed: mkdir data dir: %w", err)
 	}
 
-	lockPath := cfg.DataDir + "/.rpc-indexer-pg.lock"
+	lockPath := cfg.DataDir + "/.harvex-pg.lock"
 	fl := flock.New(lockPath)
 
 	holder, err := fl.TryLock()

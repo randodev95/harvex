@@ -63,7 +63,7 @@ func EffectivePostgres(cfg FileConfig) (PostgresConfig, error) {
 		}
 		passwordEnv := e.PasswordEnv
 		if passwordEnv == "" {
-			passwordEnv = "RPC_INDEXER_PG_PASSWORD"
+			passwordEnv = "HARVEX_PG_PASSWORD"
 		}
 		if e.DataDir == "" {
 			return PostgresConfig{}, fmt.Errorf("embedded data_dir is required")

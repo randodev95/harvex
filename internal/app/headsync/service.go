@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"rpc-indexer/internal/domain"
-	"rpc-indexer/internal/rpc"
+	"harvex/internal/domain"
+	"harvex/internal/rpc"
 )
 
 type RPCFactory func(endpoint string) domain.ChainReader

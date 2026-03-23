@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"rpc-indexer/internal/infra/evmrpc"
+	"harvex/internal/infra/evmrpc"
 )
 
 type Output struct {

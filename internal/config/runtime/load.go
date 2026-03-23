@@ -1,6 +1,6 @@
 package runtime
 
-import "rpc-indexer/internal/config"
+import "harvex/internal/config"
 
 type Config = config.Config
 

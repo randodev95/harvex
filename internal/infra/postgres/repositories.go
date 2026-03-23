@@ -3,8 +3,8 @@ package postgres
 import (
 	"context"
 
-	"rpc-indexer/internal/rpc"
-	"rpc-indexer/internal/store"
+	"harvex/internal/rpc"
+	"harvex/internal/store"
 )
 
 type CheckpointsRepo struct {

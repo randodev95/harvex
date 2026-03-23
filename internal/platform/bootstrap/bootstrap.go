@@ -10,11 +10,11 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	runtimecfg "rpc-indexer/internal/config/runtime"
-	"rpc-indexer/internal/metrics"
-	"rpc-indexer/internal/retry"
-	"rpc-indexer/internal/setup"
-	"rpc-indexer/internal/store"
+	runtimecfg "harvex/internal/config/runtime"
+	"harvex/internal/metrics"
+	"harvex/internal/retry"
+	"harvex/internal/setup"
+	"harvex/internal/store"
 )
 
 func EnsureEmbedded(ctx context.Context) (func(), error) {
